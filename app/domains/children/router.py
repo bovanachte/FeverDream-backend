@@ -26,7 +26,7 @@ async def get_child_endpoint(child_id: int, db: AsyncSession = Depends(get_db)):
     return child
 
 
-@router.get("/parent/{parent_id}", response_model=list[ChildResponse])
+@router.get("/parents/{parent_id}/children", response_model=list[ChildResponse])
 async def list_children_for_parent(parent_id: int, db: AsyncSession = Depends(get_db)):
     children = await get_children_for_parent(db, parent_id)
     return children
