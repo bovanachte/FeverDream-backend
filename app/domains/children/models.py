@@ -14,7 +14,7 @@ class Child(Base):
     medical_history = Column(String, nullable=True)  # comma-separated tags or JSON later
     code = Column(String, unique=True, index=True)   # for "Add existing child"
 
-    parent = relationship("ParentProfile", backref="children")
+    parent = relationship("ParentProfile", back_populates="children")
     sensors = relationship("Sensor", back_populates="child", cascade="all, delete-orphan")
     events = relationship("Event", back_populates="child", cascade="all, delete-orphan")
 
