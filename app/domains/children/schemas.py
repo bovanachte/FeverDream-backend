@@ -25,3 +25,7 @@ class ChildResponse(ChildBase):
 
     class Config:
         from_attributes = True
+
+class ChildLinkRequest(BaseModel):
+    parent_id: int
+    code: str

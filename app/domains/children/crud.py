@@ -1,10 +1,10 @@
 # app/domains/children/crud.py
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
 from typing import List, Optional
-from .models import Child
 from .schemas import ChildCreate, ChildUpdate
-
+from sqlalchemy import select
+from .models import Child
+from .schemas import ChildLinkRequest
 async def create_child(db: AsyncSession, child_in: ChildCreate) -> Child:
     db_child = Child(
         parent_id=child_in.parent_id,
@@ -32,6 +32,19 @@ async def update_child(db: AsyncSession, child_id: int, child_in: ChildUpdate) -
         return None
     for field, value in child_in.dict(exclude_unset=True).items():
         setattr(child, field, value)
+    await db.commit()
+    await db.refresh(child)
+    return child
+
+async def get_child_by_code(db: AsyncSession, code: str) -> Child | None:
+    res = await db.execute(select(Child).where(Child.code == code))
+    return res.scalar_one_or_none()
+
+async def link_child_to_parent(db: AsyncSession, link_in: ChildLinkRequest) -> Child | None:
+    child = await get_child_by_code(db, link_in.code)
+    if not child:
+        return None
+    child.parent_id = link_in.parent_id
     await db.commit()
     await db.refresh(child)
     return child

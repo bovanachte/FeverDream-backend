@@ -2,9 +2,10 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.db.session import get_db
-from .schemas import ChildCreate, ChildResponse, ChildUpdate
+from .schemas import ChildCreate, ChildUpdate
 from .crud import create_child, get_child, get_children_for_parent, update_child
-
+from .schemas import ChildLinkRequest, ChildResponse
+from .crud import link_child_to_parent
 router = APIRouter(prefix="/children", tags=["children"])
 
 
@@ -40,4 +41,14 @@ async def update_child_endpoint(
     child = await update_child(db, child_id, child_in)
     if not child:
         raise HTTPException(status_code=404, detail="Child not found")
+    return child
+
+@router.post("/link", response_model=ChildResponse)
+async def link_child_endpoint(
+    link_in: ChildLinkRequest,
+    db: AsyncSession = Depends(get_db),
+):
+    child = await link_child_to_parent(db, link_in)
+    if not child:
+        raise HTTPException(status_code=404, detail="Child with this code not found")
     return child
