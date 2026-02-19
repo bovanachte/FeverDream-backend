@@ -18,5 +18,4 @@ class ParentProfile(Base):
     email_notifications = Column(Boolean, default=True)
     quiet_hours = Column(String, default="22:00 - 07:00")
     about_me = Column(String, nullable=True)
-
-    # Relations later (e.g., children = relationship("ChildProfile", back_populates="parent"))
+    children = relationship("Child", back_populates="parent", cascade="all, delete-orphan")
