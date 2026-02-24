@@ -1,3 +1,4 @@
+import pytest
 from fastapi import FastAPI, Depends
 from contextlib import asynccontextmanager
 
@@ -34,9 +35,13 @@ app.include_router(sensors_router, prefix="/api/v1")
 app.include_router(temperature_router, prefix="/api/v1")
 
 
-# Test endpoint
-@app.get("/test-db")
-async def test_db(db: AsyncSession = Depends(get_db)):
-    from sqlalchemy import text
-    result = await db.execute(text("SELECT 1"))
-    return {"status": result.scalar()}
+
+if __name__ == "__main__":
+    import uvicorn
+
+    uvicorn.run(
+        "app.main:app",
+        host="0.0.0.0",
+        port=8000,
+        reload=True
+    )

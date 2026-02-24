@@ -20,6 +20,8 @@ wheels/
 *.egg-info/
 .installed.cfg
 *.egg
+
+
 docker-compose.yml
 # PyInstaller
 *.manifest
