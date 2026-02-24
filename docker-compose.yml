@@ -1,22 +1,46 @@
+version: "3.9"
+
 services:
   db:
-    image: postgres:16-alpine  # Or your pysql image if custom
+    image: postgres:16-alpine
     container_name: backend-db
     restart: unless-stopped
     environment:
       POSTGRES_DB: backend_app
       POSTGRES_USER: user
-      POSTGRES_PASSWORD: password  # Change in prod
+      POSTGRES_PASSWORD: password  # wijzig in prod
     ports:
-      - "5432:5432"  # Expose for PyCharm/local
+      - "5432:5432"                  # host 5432 -> db
     volumes:
-      - postgres_data:/var/lib/postgresql/data
-      - ./init.sql:/docker-entrypoint-initdb.d/init.sql  # Your init.sql
+      - postgres_backend_data:/var/lib/postgresql/data
+      - ./init_backend.sql:/docker-entrypoint-initdb.d/init.sql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d backend_app"]
+      # check met juiste user/db
+      test: ["CMD-SHELL", "pg_isready -U user -d backend_app"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  db2:
+    image: postgres:16-alpine
+    container_name: chatbot-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: fever_monitor_chatbot
+      POSTGRES_USER: chatbot_user
+      POSTGRES_PASSWORD: chatbot_password  # wijzig in prod
+    ports:
+      - "5433:5432"                  # host 5433 -> db2
+    volumes:
+      - postgres_chatbot_data:/var/lib/postgresql/data
+      - ./init_chatbot.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      # healthcheck met eigen user/db
+      test: ["CMD-SHELL", "pg_isready -U chatbot_user -d fever_monitor_chatbot"]
       interval: 10s
       timeout: 5s
       retries: 5
 
 volumes:
-  postgres_data:
+  postgres_backend_data:
+  postgres_chatbot_data:
