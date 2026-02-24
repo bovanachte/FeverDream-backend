@@ -18,8 +18,7 @@ class Event(Base):
     child_id = Column(
         Integer,
         ForeignKey("children.id", ondelete="CASCADE"),
-        nullable=False,
-        index=True,
+        nullable=False
     )
 
     type = Column(String, nullable=False)  # "medication", "seizure", "note"

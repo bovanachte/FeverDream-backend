@@ -6,8 +6,8 @@ class ParentProfile(Base):
     __tablename__ = "parents_profiles"
 
     id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(String, unique=True, index=True)      # From Flutter userId
-    user_email = Column(String, unique=True, index=True)   # For ref
+    user_id = Column(String, unique=True, index=True)  # From Flutter userId
+    user_email = Column(String, unique=True, index=True)  # For ref
     name = Column(String, nullable=False)
     phone = Column(String, nullable=True)
     preferred_language = Column(String, default="English")
