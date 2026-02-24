@@ -1,31 +1,37 @@
 # app/domains/children/schemas.py
 from pydantic import BaseModel
-from datetime import date, datetime
-from typing import Optional, List
+from datetime import date
+from typing import List, Optional
 
 class ChildBase(BaseModel):
     name: str
     date_of_birth: date
-    medical_history: Optional[str] = None   # or List[str] later
+    medical_history: Optional[str] = None
 
 class ChildCreate(ChildBase):
-    parent_id: int
+    # optionally accept a list of parent_ids when creating
+    parent_ids: List[int] = []
 
 class ChildUpdate(BaseModel):
     name: Optional[str] = None
     date_of_birth: Optional[date] = None
     medical_history: Optional[str] = None
 
-class ChildResponse(ChildBase):
-    id: int
+class ChildLinkRequest(BaseModel):
+    child_id: int
     parent_id: int
-    code: str
-    date_created: datetime
-    date_modified: datetime
+
+class ParentSummary(BaseModel):
+    id: int
+    name: str
 
     class Config:
-        from_attributes = True
+        orm_mode = True
 
-class ChildLinkRequest(BaseModel):
-    parent_id: int
+class ChildResponse(ChildBase):
+    id: int
     code: str
+    parents: List[ParentSummary] = []
+
+    class Config:
+        orm_mode = True
