@@ -4,16 +4,16 @@ from pydantic_settings import BaseSettings
 
 
 class Settings(BaseSettings):
-    DATABASE_URL: str #TODO: BO maak uw eigen .env bestand aan en zet hier uw database url in
-    SECRET_KEY: str = "your-secret-key"  # Change later and add to .env
-    PROJECT_NAME: str = "FeverDream Backend"
+    DATABASE_URL: str #TODO: maak uw eigen .env bestand aan en zet hier uw database url in
+    SECRET_KEY: str  # add to .env
+    PROJECT_NAME: str
 
-    # TODO: CORS_ORIGINS settings
+    CORS_SETTINGS: list = ["http://localhost:3000"]
 
 
     class Config:
         env_file = ".env"
-
+        case_sensitive = True
 
 
 @lru_cache()
@@ -23,3 +23,6 @@ def get_settings() -> Settings:
     Wordt maar 1x geladen dankzij lru_cache.
     """
     return Settings()
+
+
+settings = get_settings()
