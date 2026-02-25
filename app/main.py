@@ -11,6 +11,8 @@ from app.domains.events.router import router as events_router
 from app.domains.sensors.router import router as sensors_router
 from app.domains.temperature.router import router as temperature_router
 from app.db.session import lifespan, get_db  # Importeer dependencies
+#TODO import core.config settings zoals bij chatbot service
+
 
 @asynccontextmanager
 async def app_lifespan(app: FastAPI):
