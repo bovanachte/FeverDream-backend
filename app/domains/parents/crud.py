@@ -1,5 +1,6 @@
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from app.domains.parents.models import ParentProfile
 from app.domains.parents.schemas import ParentProfileCreate
@@ -11,8 +12,12 @@ async def create_parent_profile(
     db_profile = ParentProfile(**profile_in.dict())
     db.add(db_profile)
     await db.commit()
-    await db.refresh(db_profile)
-    return db_profile
+    result = await db.execute(
+        select(ParentProfile)
+        .options(selectinload(ParentProfile.children))
+        .where(ParentProfile.id == db_profile.id)
+    )
+    return result.scalar_one()
 
 async def get_parent_profile_by_userid(
     db: AsyncSession,
