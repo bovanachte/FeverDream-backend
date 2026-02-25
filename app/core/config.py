@@ -8,7 +8,7 @@ class Settings(BaseSettings):
     SECRET_KEY: str  # add to .env
     PROJECT_NAME: str
 
-    CORS_SETTINGS: list = ["http://localhost:3000"]
+    CORS_ORIGINS: list = ["http://localhost:3000"]
 
 
     class Config:
