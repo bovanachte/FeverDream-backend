@@ -26,7 +26,7 @@ class ParentSummary(BaseModel):
     name: str
 
     class Config:
-        orm_mode = True
+        from_attributes = True
 
 class ChildResponse(ChildBase):
     id: int
@@ -34,4 +34,4 @@ class ChildResponse(ChildBase):
     parents: List[ParentSummary] = []
 
     class Config:
-        orm_mode = True
+        from_attributes = True
