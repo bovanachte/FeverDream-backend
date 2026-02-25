@@ -15,9 +15,23 @@ async def create_child_db(db: AsyncSession, child_in: ChildCreate) -> Child:
         name=child_in.name,
         date_of_birth=child_in.date_of_birth,
         medical_history=child_in.medical_history,
-        code=child_in.code,  # or your code generation
     )
     db.add(db_child)
+    # Flush to get the auto-generated id
+    await db.flush()
+
+    # Generate code: CHILD-{id}-{first 3 letters of name in uppercase}
+    prefix = child_in.name.strip()[:3].upper()
+    db_child.code = f"CHILD-{db_child.id}-{prefix}"
+
+    # Link parent(s) if provided
+    if child_in.parent_ids:
+        result = await db.execute(
+            select(ParentProfile).where(ParentProfile.id.in_(child_in.parent_ids))
+        )
+        parents = list(result.scalars().all())
+        db_child.parents.extend(parents)
+
     await db.commit()
     await db.refresh(db_child)
     return db_child
