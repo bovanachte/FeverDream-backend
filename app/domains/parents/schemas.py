@@ -7,7 +7,7 @@ class ChildSummary(BaseModel):
     code: str
 
     class Config:
-        orm_mode = True
+        from_attributes = True
 
 class ParentProfileBase(BaseModel):
     name: str
@@ -42,4 +42,4 @@ class ParentProfileResponse(ParentProfileBase):
     children: List[ChildSummary] = []
 
     class Config:
-        orm_mode = True
+        from_attributes = True
