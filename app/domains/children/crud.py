@@ -24,16 +24,29 @@ async def create_child_db(db: AsyncSession, child_in: ChildCreate) -> Child:
     prefix = child_in.name.strip()[:3].upper()
     db_child.code = f"CHILD-{db_child.id}-{prefix}"
 
-    # Link parent(s) if provided
-    if child_in.parent_ids:
-        result = await db.execute(
-            select(ParentProfile).where(ParentProfile.id.in_(child_in.parent_ids))
-        )
-        parents = list(result.scalars().all())
-        db_child.parents.extend(parents)
-
     await db.commit()
     await db.refresh(db_child)
+
+    # Link parent(s) if provided
+    if child_in.parent_ids:
+        # Reload the child with parents eagerly loaded to avoid async lazy-load
+        result = await db.execute(
+            select(Child)
+            .options(selectinload(Child.parents))
+            .where(Child.id == db_child.id)
+        )
+        db_child = result.scalar_one()
+
+        parent_result = await db.execute(
+            select(ParentProfile).where(ParentProfile.id.in_(child_in.parent_ids))
+        )
+        for parent in parent_result.scalars().all():
+            if parent not in db_child.parents:
+                db_child.parents.append(parent)
+
+        await db.commit()
+        await db.refresh(db_child)
+
     return db_child
 
 
@@ -78,12 +91,17 @@ async def link_child_to_parent_db(
     db: AsyncSession,
     link_in: ChildLinkRequest,
 ) -> Optional[Child]:
-    # find child by code (as before)
-    child = await get_child_by_code_db(db, link_in.code)
+    # Find child by code with parents eagerly loaded
+    result = await db.execute(
+        select(Child)
+        .options(selectinload(Child.parents))
+        .where(Child.code == link_in.code)
+    )
+    child = result.scalar_one_or_none()
     if not child:
         return None
 
-    # find parent by id
+    # Find parent by id
     res = await db.execute(
         select(ParentProfile).where(ParentProfile.id == link_in.parent_id)
     )

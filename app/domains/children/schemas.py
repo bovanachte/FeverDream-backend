@@ -18,7 +18,7 @@ class ChildUpdate(BaseModel):
     medical_history: Optional[str] = None
 
 class ChildLinkRequest(BaseModel):
-    child_id: int
+    code: str
     parent_id: int
 
 class ParentSummary(BaseModel):
