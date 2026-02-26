@@ -101,7 +101,6 @@ async def process_new_reading(
     temp_list = previous + [
         TemperatureReading(
             child_id=child_id,
-            sensor_id=sensor_id,
             value=value,
             recorded_at=now,
         )
@@ -117,7 +116,6 @@ async def process_new_reading(
 
     new_row = TemperatureReading(
         child_id=child_id,
-        sensor_id=sensor_id,
         value=value,
         status=combined_status,
         recorded_at=now,
