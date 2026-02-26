@@ -9,6 +9,7 @@ class Settings(BaseSettings):
 
     CORS_ORIGINS: list = ["http://localhost:3000"]
     CHATBOT_API_URL: str = "http://localhost:8001"
+    PORT: int = 8000
 
     class Config:
         env_file = ".env"
