@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta
-from typing import Optional, Tuple
+from typing import Optional, Tuple, Literal
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -35,7 +35,17 @@ def _rate_c_per_hour(
     return (v2 - v1) / dt_hours
 
 
-def classify_trend(readings: list[TemperatureReading]) -> Optional[str]:
+# app/domains/temperature/service.py
+
+from dataclasses import dataclass
+
+@dataclass
+class ReadingLike:
+    value: float
+    recorded_at: datetime
+
+
+def classify_trend(readings) -> Optional[str]:
     if len(readings) < 3:
         return None
 
@@ -44,16 +54,10 @@ def classify_trend(readings: list[TemperatureReading]) -> Optional[str]:
     prev = readings[-2]
 
     global_rate = _rate_c_per_hour(
-        first.value,
-        first.recorded_at,
-        last.value,
-        last.recorded_at,
+        first.value, first.recorded_at, last.value, last.recorded_at
     )
     last_rate = _rate_c_per_hour(
-        prev.value,
-        prev.recorded_at,
-        last.value,
-        last.recorded_at,
+        prev.value, prev.recorded_at, last.value, last.recorded_at
     )
 
     if global_rate is None or last_rate is None:
@@ -77,6 +81,7 @@ def classify_trend(readings: list[TemperatureReading]) -> Optional[str]:
 
     return "stable"
 
+
 async def process_new_reading(
     db: AsyncSession,
     *,
@@ -84,7 +89,11 @@ async def process_new_reading(
     sensor_id: Optional[int],
     value: float,
     window_minutes: int = 60,
-) -> Tuple[TemperatureReading, bool, str, Optional[str]]:
+) -> tuple[
+    bool,
+    Literal["hypothermia", "fever", "high fever"] | str,
+    Literal["rapidly rising", "rapidly dropping"] | str | None,
+]:
     now = datetime.utcnow()
     window_start = now - timedelta(minutes=window_minutes)
 
@@ -96,11 +105,16 @@ async def process_new_reading(
         )
         .order_by(TemperatureReading.recorded_at)
     )
-    previous = list(result.scalars())
+    previous_rows = list(result.scalars())
+
+    # Convert past ORM rows into simple reading-like objects
+    previous = [
+        ReadingLike(value=row.value, recorded_at=row.recorded_at)
+        for row in previous_rows
+    ]
 
     temp_list = previous + [
-        TemperatureReading(
-            child_id=child_id,
+        ReadingLike(
             value=value,
             recorded_at=now,
         )
@@ -109,24 +123,9 @@ async def process_new_reading(
     trend_status = classify_trend(temp_list)
     range_status = classify_range(value)
 
-    if trend_status:
-        combined_status = f"{range_status}, {trend_status}"
-    else:
-        combined_status = range_status
-
-    new_row = TemperatureReading(
-        child_id=child_id,
-        value=value,
-        status=combined_status,
-        recorded_at=now,
-    )
-    db.add(new_row)
-    await db.commit()
-    await db.refresh(new_row)
-
     should_alert = (
         range_status in {"hypothermia", "fever", "high fever"}
         or trend_status in {"rapidly rising", "rapidly dropping"}
     )
 
-    return new_row, should_alert, range_status, trend_status
+    return should_alert, range_status, trend_status
