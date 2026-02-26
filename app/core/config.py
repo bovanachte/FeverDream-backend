@@ -1,5 +1,4 @@
 from functools import lru_cache
-
 from pydantic_settings import BaseSettings
 
 
@@ -9,7 +8,7 @@ class Settings(BaseSettings):
     PROJECT_NAME: str
 
     CORS_ORIGINS: list = ["http://localhost:3000"]
-
+    CHATBOT_API_URL: str = "http://localhost:8001"
 
     class Config:
         env_file = ".env"

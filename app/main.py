@@ -12,6 +12,9 @@ from app.domains.sensors.router import router as sensors_router
 from app.domains.temperature.router import router as temperature_router
 from app.db.session import lifespan, get_db  # Importeer dependencies
 from app.core.config import settings
+from app.domains.chatbot.router import router as chatbot_router
+
+
 
 @asynccontextmanager
 async def app_lifespan(app: FastAPI):
@@ -37,6 +40,9 @@ app.include_router(children_router, prefix="/api/v1")
 app.include_router(events_router, prefix="/api/v1")
 app.include_router(sensors_router, prefix="/api/v1")
 app.include_router(temperature_router, prefix="/api/v1")
+
+app.include_router(chatbot_router, prefix="/api/v1")
+
 
 
 
