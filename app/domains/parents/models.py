@@ -24,3 +24,9 @@ class ParentProfile(Base):
         secondary="child_parent_links",
         back_populates="parents",
     )
+    settings = relationship(
+        "ParentSettings",
+        back_populates="parent",
+        uselist=False,
+        cascade="all, delete-orphan"
+    )
