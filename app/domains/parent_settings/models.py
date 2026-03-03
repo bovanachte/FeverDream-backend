@@ -14,7 +14,17 @@ class ParentSettings(Base):
         unique=True,
     )
 
-    # Alert thresholds (Celsius)
+    # Profile preferences (moved from ParentProfile)
+    preferred_language = Column(String, default="English")
+    temperature_unit = Column(String, default="C")
+
+    # Notification settings (moved from ParentProfile)
+    summary_emails = Column(Boolean, default=True)
+    push_notifications = Column(Boolean, default=True)
+    email_notifications = Column(Boolean, default=True)
+    quiet_hours = Column(String, default="22:00 - 07:00")
+
+    # Alert thresholds (in Celsius)
     attention_temp = Column(Float, default=37.5)
     fever_temp = Column(Float, default=38.0)
     high_fever_temp = Column(Float, default=38.5)
@@ -24,9 +34,8 @@ class ParentSettings(Base):
     rapid_rise_alert = Column(Boolean, default=True)
     rapid_drop_alert = Column(Boolean, default=False)
 
-    # Notification settings
+    # Notification alert settings
     repeat_alerts = Column(String, default="Never")
-    quiet_hours = Column(String, default="22:00 - 07:00")
 
     # Data storage
     data_storage = Column(String, default="1 week")

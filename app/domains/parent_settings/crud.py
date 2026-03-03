@@ -42,10 +42,10 @@ async def update_settings(
         parent_id: int,
         settings_in: ParentSettingsUpdate,
 ) -> ParentSettings | None:
-    settings = await db.execute(
+    result = await db.execute(
         select(ParentSettings).where(ParentSettings.parent_id == parent_id)
     )
-    settings = settings.scalar_one_or_none()
+    settings = result.scalar_one_or_none()
 
     if not settings:
         return None

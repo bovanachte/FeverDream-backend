@@ -10,12 +10,6 @@ class ParentProfile(Base):
     user_email = Column(String, unique=True, index=True)  # For ref
     name = Column(String, nullable=False)
     phone = Column(String, nullable=True)
-    preferred_language = Column(String, default="English")
-    temperature_unit = Column(String, default="C")
-    summary_emails = Column(Boolean, default=True)
-    push_notifications = Column(Boolean, default=True)
-    email_notifications = Column(Boolean, default=True)
-    quiet_hours = Column(String, default="22:00 - 07:00")
     about_me = Column(String, nullable=True)
 
     # Many-to-many children
@@ -24,6 +18,8 @@ class ParentProfile(Base):
         secondary="child_parent_links",
         back_populates="parents",
     )
+
+    # One-to-one settings
     settings = relationship(
         "ParentSettings",
         back_populates="parent",
