@@ -1,15 +1,25 @@
 # app/domains/temperature/crud.py
-from typing import List
+from typing import List, Optional
+
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, desc
+
 from .models import TemperatureReading
 from .schemas import TemperatureCreate
+from datetime import datetime, timedelta
 
 
 async def create_temperature_reading(
-    db: AsyncSession, reading_in: TemperatureCreate
+    db: AsyncSession,
+    reading_in: TemperatureCreate,
+    *,
+    status: Optional[str] = None,
 ) -> TemperatureReading:
-    db_reading = TemperatureReading(**reading_in.dict())
+    data = reading_in.dict()
+    if status is not None:
+        data["status"] = status
+
+    db_reading = TemperatureReading(**data)
     db.add(db_reading)
     await db.commit()
     await db.refresh(db_reading)
@@ -23,13 +33,12 @@ async def get_readings_for_child(
 ) -> List[TemperatureReading]:
     res = await db.execute(
         select(TemperatureReading)
-        .where(TemperatureReading.child_id == child_id)
-        .order_by(desc(TemperatureReading.recorded_at))
-        .limit(limit)
+            .where(TemperatureReading.child_id == child_id)
+            .order_by(desc(TemperatureReading.recorded_at))
+            .limit(limit)
     )
     return list(res.scalars().all())
 
-from datetime import datetime, timedelta
 
 async def get_readings_for_child_range(
     db: AsyncSession,
@@ -39,10 +48,10 @@ async def get_readings_for_child_range(
     since = datetime.utcnow() - timedelta(hours=range_hours)
     res = await db.execute(
         select(TemperatureReading)
-        .where(
-            TemperatureReading.child_id == child_id,
-            TemperatureReading.recorded_at >= since,
-        )
-        .order_by(TemperatureReading.recorded_at)
+            .where(
+                TemperatureReading.child_id == child_id,
+                TemperatureReading.recorded_at >= since,
+            )
+            .order_by(TemperatureReading.recorded_at)
     )
     return list(res.scalars().all())

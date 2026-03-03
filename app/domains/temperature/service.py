@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta
-from typing import Optional, Tuple, Literal
+from typing import Optional, Literal
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -11,6 +11,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.domains.temperature.models import TemperatureReading
 from app.domains.children.models import Child
 from app.domains.parents.models import ParentProfile
+from dataclasses import dataclass
+
 
 def classify_range(value: float) -> str:
     if value < 36.0:
@@ -23,6 +25,7 @@ def classify_range(value: float) -> str:
         return "fever"
     return "high fever"  # >= 39.0
 
+
 def _rate_c_per_hour(
     v1: float,
     t1: datetime,
@@ -34,10 +37,6 @@ def _rate_c_per_hour(
         return None
     return (v2 - v1) / dt_hours
 
-
-# app/domains/temperature/service.py
-
-from dataclasses import dataclass
 
 @dataclass
 class ReadingLike:

@@ -1,5 +1,6 @@
 # app/domains/temperature/router.py
 from typing import List
+
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -10,6 +11,8 @@ from .crud import (
     get_readings_for_child,
     get_readings_for_child_range,
 )
+from .service import process_new_reading  # <-- important
+
 
 router = APIRouter(prefix="/temperature", tags=["temperature"])
 
@@ -19,7 +22,28 @@ async def create_temperature_endpoint(
     reading_in: TemperatureCreate,
     db: AsyncSession = Depends(get_db),
 ):
-    reading = await create_temperature_reading(db, reading_in)
+    should_alert, range_status, trend_status = await process_new_reading(
+        db,
+        child_id=reading_in.child_id,
+        sensor_id=reading_in.sensor_id,
+        value=reading_in.value,
+        # window_minutes=60,  # optional override
+    )
+
+    combined_status: str | None = None
+    if trend_status is not None:
+        combined_status = trend_status
+    elif range_status is not None:
+        combined_status = range_status
+
+    reading = await create_temperature_reading(
+        db,
+        reading_in,
+        status=combined_status,
+    )
+
+    #  trigger notifications if should_alert is True
+
     return reading
 
 

@@ -21,8 +21,8 @@ class TemperatureReading(Base):
         index=True,
     )
 
-    value = Column(Float, nullable=False)      # °C
-    status = Column(String, nullable=True)     # "rising slowly", etc.
+    value = Column(Float, nullable=False)  # °C
+    status = Column(String, nullable=True)  # "rising slowly", etc.
     recorded_at = Column(DateTime(timezone=True), nullable=False)
 
     child = relationship("Child")
