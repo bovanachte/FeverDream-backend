@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Optional, Literal
 
 from sqlalchemy import select
@@ -93,7 +93,8 @@ async def process_new_reading(
     Literal["hypothermia", "fever", "high fever"] | str,
     Literal["rapidly rising", "rapidly dropping"] | str | None,
 ]:
-    now = datetime.utcnow()
+    # Use timezone-aware UTC
+    now = datetime.now(timezone.utc)
     window_start = now - timedelta(minutes=window_minutes)
 
     result = await db.execute(
@@ -106,7 +107,6 @@ async def process_new_reading(
     )
     previous_rows = list(result.scalars())
 
-    # Convert past ORM rows into simple reading-like objects
     previous = [
         ReadingLike(value=row.value, recorded_at=row.recorded_at)
         for row in previous_rows

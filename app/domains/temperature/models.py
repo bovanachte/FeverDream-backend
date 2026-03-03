@@ -22,7 +22,10 @@ class TemperatureReading(Base):
     )
 
     value = Column(Float, nullable=False)  # °C
-    status = Column(String, nullable=True)  # "rising slowly", etc.
+    # range_status: "hypothermia", "normal", "fever", etc.
+    range_status = Column(String, nullable=True)
+    # trend status: "rising slowly", "rapidly rising", ...
+    status = Column(String, nullable=True)
     recorded_at = Column(DateTime(timezone=True), nullable=False)
 
     child = relationship("Child")

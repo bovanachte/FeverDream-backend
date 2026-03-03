@@ -8,7 +8,9 @@ class TemperatureBase(BaseModel):
     child_id: int
     sensor_id: Optional[int] = None
     value: float
-    status: Optional[str] = None
+    # Separate fields for range and trend
+    range_status: Optional[str] = None
+    status: Optional[str] = None  # trend
     recorded_at: datetime
 
 

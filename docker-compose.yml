@@ -10,7 +10,7 @@ services:
       POSTGRES_USER: user
       POSTGRES_PASSWORD: password  # wijzig in prod
     ports:
-      - "5440:5432"                  # host 5432 -> db
+      - "5432:5432"                  # host 5432 -> db
     volumes:
       - postgres_backend_data:/var/lib/postgresql/data
       - ./init_backend.sql:/docker-entrypoint-initdb.d/init.sql
