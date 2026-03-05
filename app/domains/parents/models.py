@@ -11,6 +11,7 @@ class ParentProfile(Base):
     name = Column(String, nullable=False)
     phone = Column(String, nullable=True)
     about_me = Column(String, nullable=True)
+    fcm_token = Column(String, nullable=True)
 
     # Many-to-many children
     children = relationship(

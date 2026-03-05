@@ -3,6 +3,7 @@
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
@@ -20,6 +21,10 @@ from app.domains.parents.crud import (
 from app.domains.parents.models import ParentProfile
 
 router = APIRouter(prefix="/parents", tags=["parents"])
+
+
+class FcmTokenBody(BaseModel):
+    fcm_token: str
 
 
 @router.post("/", response_model=ParentProfileResponse, status_code=status.HTTP_201_CREATED)
@@ -69,6 +74,19 @@ async def get_parent_profile_by_id_endpoint(
     if not profile:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Parent not found")
     return profile
+
+
+@router.put("/{user_id}/fcm-token", status_code=status.HTTP_204_NO_CONTENT)
+async def register_fcm_token(
+    user_id: str,
+    body: FcmTokenBody,
+    db: AsyncSession = Depends(get_db),
+):
+    profile = await get_parent_profile_by_userid(db, user_id)
+    if not profile:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Parent not found")
+    profile.fcm_token = body.fcm_token
+    await db.commit()
 
 
 @router.patch("/{parent_id}", response_model=ParentProfileResponse)
