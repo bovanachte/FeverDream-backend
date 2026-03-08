@@ -14,7 +14,7 @@ from app.db.session import lifespan, get_db  # Importeer dependencies
 from app.core.config import settings
 from app.domains.chatbot.router import router as chatbot_router
 from app.domains.parent_settings.router import router as parent_settings_router
-
+from app.domains.fever_profile.router import router as fever_profile_router
 
 
 @asynccontextmanager
@@ -45,7 +45,7 @@ app.include_router(temperature_router, prefix="/api/v1")
 app.include_router(parent_settings_router, prefix="/api/v1")
 
 app.include_router(chatbot_router, prefix="/api/v1")
-
+app.include_router(fever_profile_router, prefix="/api/v1")
 
 
 
