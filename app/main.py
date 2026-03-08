@@ -1,8 +1,7 @@
-import pytest
-from fastapi import FastAPI, Depends
+# app/main.py
+import logging
+from fastapi import FastAPI
 from contextlib import asynccontextmanager
-
-from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.middleware.cors import CORSMiddleware
 
 from app.domains.parents.router import router as parents_router
@@ -10,17 +9,42 @@ from app.domains.children.router import router as children_router
 from app.domains.events.router import router as events_router
 from app.domains.sensors.router import router as sensors_router
 from app.domains.temperature.router import router as temperature_router
-from app.db.session import lifespan, get_db  # Importeer dependencies
-from app.core.config import settings
-from app.domains.chatbot.router import router as chatbot_router
 from app.domains.parent_settings.router import router as parent_settings_router
+from app.domains.chatbot.router import router as chatbot_router
 from app.domains.fever_profile.router import router as fever_profile_router
+from app.db.session import lifespan, get_db
+from app.core.config import settings
+from app.services.fever_profile_scheduler import start_scheduler, stop_scheduler
+
+# Configure logging
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+)
+logger = logging.getLogger(__name__)
 
 
 @asynccontextmanager
 async def app_lifespan(app: FastAPI):
+    # Startup
     async with lifespan(app) as state:
+        # Start fever profile scheduler (weekly mode by default)
+        # Change to "daily" if you want daily analysis
+        try:
+            start_scheduler(mode="weekly")
+            logger.info("Fever profile scheduler started in weekly mode")
+        except Exception as e:
+            logger.error(f"Failed to start fever profile scheduler: {e}")
+
         yield state
+
+        # Shutdown
+        try:
+            stop_scheduler()
+            logger.info("Fever profile scheduler stopped")
+        except Exception as e:
+            logger.error(f"Error stopping fever profile scheduler: {e}")
+
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
@@ -35,18 +59,23 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-
 app.include_router(parents_router, prefix="/api/v1")
 app.include_router(children_router, prefix="/api/v1")
 app.include_router(events_router, prefix="/api/v1")
 app.include_router(sensors_router, prefix="/api/v1")
 app.include_router(temperature_router, prefix="/api/v1")
-
 app.include_router(parent_settings_router, prefix="/api/v1")
-
 app.include_router(chatbot_router, prefix="/api/v1")
 app.include_router(fever_profile_router, prefix="/api/v1")
 
+
+@app.get("/")
+async def root():
+    return {
+        "message": "Fever Monitor API",
+        "version": "1.0.0",
+        "fever_profile_scheduler": "active"
+    }
 
 
 if __name__ == "__main__":
