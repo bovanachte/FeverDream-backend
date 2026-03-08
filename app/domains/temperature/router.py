@@ -11,7 +11,7 @@ from .crud import (
     get_readings_for_child,
     get_readings_for_child_range,
 )
-from .service import process_new_reading
+from .service import process_new_reading, trigger_fever_alert
 
 
 router = APIRouter(prefix="/temperature", tags=["temperature"])
@@ -29,15 +29,20 @@ async def create_temperature_endpoint(
         value=reading_in.value,
     )
 
+    if should_alert:
+        await trigger_fever_alert(
+            db,
+            child_id=reading_in.child_id,
+            range_status=range_status,
+            trend_status=trend_status,
+        )
+
     reading = await create_temperature_reading(
         db,
         reading_in,
         range_status=range_status,
         status=trend_status,
     )
-
-    # trigger notifications when should_alert is True
-
 
     return reading
 

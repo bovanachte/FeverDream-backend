@@ -7,10 +7,12 @@ from typing import Optional, Literal
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from app.domains.temperature.models import TemperatureReading
 from app.domains.children.models import Child
 from app.domains.parents.models import ParentProfile
+from app.domains.parents.fcm_service import send_fcm_multicast
 from dataclasses import dataclass
 
 
@@ -123,8 +125,61 @@ async def process_new_reading(
     range_status = classify_range(value)
 
     should_alert = (
-        range_status in {"hypothermia", "fever", "high fever"}
-        or trend_status in {"rapidly rising", "rapidly dropping"}
+            range_status in {"hypothermia", "high fever"}
+            or trend_status in {"rapidly rising", "rapidly dropping"}
     )
 
     return should_alert, range_status, trend_status
+
+
+async def trigger_fever_alert(
+    db: AsyncSession,
+    *,
+    child_id: int,
+    range_status: str,
+    trend_status: Optional[str],
+) -> None:
+    """
+    Send an FCM push notification to all parents linked to the given child.
+
+    Looks up every parent associated with child_id, collects their FCM tokens
+    (skipping parents without a token or with push_notifications disabled),
+    and dispatches a multicast notification via Firebase Cloud Messaging.
+
+    Called automatically from the temperature router when process_new_reading()
+    determines that the reading warrants an alert (fever, hypothermia, or rapid
+    temperature change).
+    """
+    result = await db.execute(
+        select(Child)
+        .options(
+            selectinload(Child.parents).selectinload(ParentProfile.settings)
+        )
+        .where(Child.id == child_id)
+    )
+    child = result.scalar_one_or_none()
+    if not child:
+        return
+
+    tokens = [
+        parent.fcm_token
+        for parent in child.parents
+        if parent.fcm_token
+        and (parent.settings is None or parent.settings.push_notifications)
+    ]
+
+    if not tokens:
+        return
+
+    trend_part = f" and {trend_status}" if trend_status else ""
+    await send_fcm_multicast(
+        tokens=tokens,
+        title=f"⚠️ {child.name} — {range_status.title()}",
+        body=f"Temperature is {range_status}{trend_part}",
+        data={
+            "child_id": str(child_id),
+            "child_name": child.name,
+            "range_status": range_status,
+            "trend_status": trend_status or "",
+        },
+    )

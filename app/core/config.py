@@ -11,6 +11,9 @@ class Settings(BaseSettings):
     CHATBOT_API_URL: str = "http://localhost:8001"
     PORT: int = 8000
 
+    # Firebase Admin SDK — paste service account JSON as a single-line string in .env
+    FIREBASE_CREDENTIALS_JSON: str = ""
+
     class Config:
         env_file = ".env"
         case_sensitive = True
