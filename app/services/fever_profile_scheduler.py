@@ -13,6 +13,7 @@ from app.db.session import get_engine, get_sessionmaker
 from app.domains.children.models import Child
 from app.domains.fever_profile.crud import update_fever_profile_analysis
 from app.domains.temperature.models import TemperatureReading
+from app.domains.last_week_fever.crud import refresh_last_week_fever
 
 logger = logging.getLogger(__name__)
 
@@ -38,7 +39,6 @@ class FeverProfileScheduler:
 
         async with async_session() as db:
             try:
-                # Get all children with recent temperature data
                 children_with_data = await self._get_active_children(db)
 
                 logger.info(f"Found {len(children_with_data)} children with recent data")
@@ -48,7 +48,6 @@ class FeverProfileScheduler:
 
                 for child in children_with_data:
                     try:
-                        # Update fever profile
                         profile = await update_fever_profile_analysis(
                             db,
                             child_id=child.id,
@@ -84,7 +83,6 @@ class FeverProfileScheduler:
 
         cutoff_date = datetime.now(timezone.utc) - timedelta(days=7)
 
-        # Get unique child IDs with recent temperature data
         result = await db.execute(
             select(TemperatureReading.child_id)
             .where(TemperatureReading.recorded_at >= cutoff_date)
@@ -95,11 +93,36 @@ class FeverProfileScheduler:
         if not active_child_ids:
             return []
 
-        # Get child objects
         result = await db.execute(
             select(Child).where(Child.id.in_(active_child_ids))
         )
         return list(result.scalars().all())
+
+    async def refresh_all_last_week_fever(self):
+        logger.info("Starting last-week fever refresh for all active children")
+
+        engine = get_engine()
+        async_session = get_sessionmaker(engine)
+
+        async with async_session() as db:
+            try:
+                children = await self._get_active_children(db)
+                logger.info(f"Refreshing last-week fever for {len(children)} children")
+
+                for child in children:
+                    try:
+                        await refresh_last_week_fever(db, child.id)
+                        logger.info(f"Refreshed last-week fever for child {child.id} ({child.name})")
+                    except Exception as e:
+                        logger.error(
+                            f"Error refreshing last-week fever for child {child.id}: {e}",
+                            exc_info=True,
+                        )
+            except Exception as e:
+                logger.error(f"Fatal error in last-week fever refresh: {e}", exc_info=True)
+            finally:
+                await engine.dispose()
+
 
     def start(self):
         if self._is_running:
@@ -120,6 +143,13 @@ class FeverProfileScheduler:
             trigger=trigger,
             id="fever_profile_analysis",
             name="Automated Fever Profile Analysis",
+            replace_existing=True,
+        )
+        self.scheduler.add_job(
+            self.refresh_all_last_week_fever,
+            trigger=CronTrigger(hour=23, minute=59),
+            id="last_week_fever_refresh",
+            name="Daily Last-Week Fever Refresh",
             replace_existing=True,
         )
 
@@ -172,12 +202,11 @@ _scheduler: Optional[FeverProfileScheduler] = None
 def get_scheduler() -> FeverProfileScheduler:
     global _scheduler
     if _scheduler is None:
-        # Default to weekly mode
-        _scheduler = FeverProfileScheduler(mode="weekly")
+        _scheduler = FeverProfileScheduler(mode="daily")
     return _scheduler
 
 
-def start_scheduler(mode: str = "weekly"):
+def start_scheduler(mode: str = "daily"):
     scheduler = get_scheduler()
     scheduler.mode = mode
     scheduler.start()

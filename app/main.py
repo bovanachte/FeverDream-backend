@@ -15,6 +15,7 @@ from app.domains.fever_profile.router import router as fever_profile_router
 from app.db.session import lifespan, get_db
 from app.core.config import settings
 from app.services.fever_profile_scheduler import start_scheduler, stop_scheduler
+from app.domains.last_week_fever.router import router as last_week_fever_router
 
 # Configure logging
 logging.basicConfig(
@@ -28,11 +29,9 @@ logger = logging.getLogger(__name__)
 async def app_lifespan(app: FastAPI):
     # Startup
     async with lifespan(app) as state:
-        # Start fever profile scheduler (weekly mode by default)
-        # Change to "daily" if you want daily analysis
         try:
-            start_scheduler(mode="weekly")
-            logger.info("Fever profile scheduler started in weekly mode")
+            start_scheduler(mode="daily")
+            logger.info("Fever profile scheduler started in daily mode")
         except Exception as e:
             logger.error(f"Failed to start fever profile scheduler: {e}")
 
@@ -67,7 +66,7 @@ app.include_router(temperature_router, prefix="/api/v1")
 app.include_router(parent_settings_router, prefix="/api/v1")
 app.include_router(chatbot_router, prefix="/api/v1")
 app.include_router(fever_profile_router, prefix="/api/v1")
-
+app.include_router(last_week_fever_router, prefix="/api/v1")
 
 @app.get("/")
 async def root():
