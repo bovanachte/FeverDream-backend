@@ -1,4 +1,4 @@
-from sqlalchemy import Integer, Column, ForeignKey, JSON, String
+from sqlalchemy import Integer, Column, ForeignKey, Float, String
 from sqlalchemy.orm import relationship
 from app.db.base_class import Base
 
@@ -15,8 +15,12 @@ class LastWeekFever(Base):
         index=True,
     )
 
-    fever_days = Column(JSON, nullable=True)
+    fever_day_count = Column(Integer, default=0)
+    max_temp = Column(Float, nullable=True)            
+    min_temp = Column(Float, nullable=True)
+    seizure_count = Column(Integer, default=0)
+    medication_count = Column(Integer, default=0)
 
-    last_updated = Column(String, nullable=True)  # ISO timestamp string
+    last_updated = Column(String, nullable=True)
 
     child = relationship("Child")
