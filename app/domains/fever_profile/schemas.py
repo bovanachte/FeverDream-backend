@@ -1,11 +1,11 @@
-from pydantic import BaseModel
 from datetime import datetime
 from typing import Optional, Dict
-
+from pydantic import BaseModel, Field
 
 class HourlyDistribution(BaseModel):
-    hour: int  # 0-23
+    hour: int = Field(ge=0, le=23)  # 0–23
     frequency: float  # percentage
+
 
 
 class MedicationEffectiveness(BaseModel):
