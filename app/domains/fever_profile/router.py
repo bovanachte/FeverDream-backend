@@ -1,4 +1,3 @@
-# app/domains/fever_profile/router.py
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 

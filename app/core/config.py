@@ -3,8 +3,8 @@ from pydantic_settings import BaseSettings
 
 
 class Settings(BaseSettings):
-    DATABASE_URL: str #TODO: maak uw eigen .env bestand aan en zet hier uw database url in
-    SECRET_KEY: str  # add to .env
+    DATABASE_URL: str
+    SECRET_KEY: str
     PROJECT_NAME: str
 
     CORS_ORIGINS: list = ["http://localhost:3000"]
@@ -21,10 +21,6 @@ class Settings(BaseSettings):
 
 @lru_cache()
 def get_settings() -> Settings:
-    """
-    Singleton pattern voor settings.
-    Wordt maar 1x geladen dankzij lru_cache.
-    """
     return Settings()
 
 

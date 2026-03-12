@@ -1,4 +1,4 @@
-# app/domains/temperature/service.py
+# app/domains/temperature/deletion_service.py
 
 from __future__ import annotations
 

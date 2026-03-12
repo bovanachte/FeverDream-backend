@@ -17,6 +17,9 @@ from app.core.config import settings
 from app.services.fever_profile_scheduler import start_scheduler, stop_scheduler
 from app.domains.last_week_fever.router import router as last_week_fever_router
 
+from app.domains.unlinked_children.scheduler import start_cleanup_scheduler as start_unlinked_cleanup_scheduler, stop_cleanup_scheduler as stop_unlinked_cleanup_scheduler
+
+
 # Configure logging
 logging.basicConfig(
     level=logging.INFO,
@@ -27,22 +30,32 @@ logger = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def app_lifespan(app: FastAPI):
-    # Startup
     async with lifespan(app) as state:
         try:
-            start_scheduler(mode="daily")
-            logger.info("Fever profile scheduler started in daily mode")
+            start_unlinked_cleanup_scheduler()
+            logger.info("Fever profile scheduler started")
         except Exception as e:
             logger.error(f"Failed to start fever profile scheduler: {e}")
 
+        try:
+            start_unlinked_cleanup_scheduler()
+            logger.info("Unlinked children cleanup scheduler started")
+        except Exception as e:
+            logger.error(f"Failed to start unlinked children cleanup scheduler: {e}")
+
         yield state
 
-        # Shutdown
         try:
-            stop_scheduler()
+            stop_unlinked_cleanup_scheduler()
             logger.info("Fever profile scheduler stopped")
         except Exception as e:
             logger.error(f"Error stopping fever profile scheduler: {e}")
+
+        try:
+            stop_unlinked_cleanup_scheduler()
+            logger.info("Unlinked children cleanup scheduler stopped")
+        except Exception as e:
+            logger.error(f"Error stopping unlinked children cleanup scheduler: {e}")
 
 
 app = FastAPI(
@@ -68,12 +81,16 @@ app.include_router(chatbot_router, prefix="/api/v1")
 app.include_router(fever_profile_router, prefix="/api/v1")
 app.include_router(last_week_fever_router, prefix="/api/v1")
 
+
 @app.get("/")
 async def root():
     return {
         "message": "Fever Monitor API",
         "version": "1.0.0",
-        "fever_profile_scheduler": "active"
+        "schedulers": {
+            "fever_profile_analysis": "active",
+            "unlinked_children_cleanup": "active"
+        }
     }
 
 

@@ -1,4 +1,3 @@
-# app/domains/events/models.py
 from sqlalchemy import (
     String,
     Integer,

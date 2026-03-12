@@ -20,6 +20,11 @@ from app.domains.parents.crud import (
 )
 from app.domains.parents.models import ParentProfile
 
+from app.domains.parents.deletion_service import delete_parent_and_handle_children
+from app.domains.unlinked_children.crud import get_all_unlinked_children
+from app.domains.unlinked_children.schemas import UnlinkedChildResponse
+
+
 router = APIRouter(prefix="/parents", tags=["parents"])
 
 
@@ -111,3 +116,45 @@ async def update_parent_profile_endpoint(
     await db.commit()
     await db.refresh(profile)
     return profile
+
+
+@router.delete("/{parent_id}", status_code=status.HTTP_200_OK)
+async def delete_parent_endpoint(
+        parent_id: int,
+        grace_period_days: int = 14,
+        db: AsyncSession = Depends(get_db),
+):
+
+    result = await delete_parent_and_handle_children(
+        db,
+        parent_id=parent_id,
+        grace_period_days=grace_period_days,
+    )
+
+    if not result["success"]:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=result["message"],
+        )
+
+    return result
+
+
+@router.get("/unlinked-children/list", response_model=list[UnlinkedChildResponse])
+async def list_unlinked_children_endpoint(
+        db: AsyncSession = Depends(get_db),
+):
+
+    unlinked = await get_all_unlinked_children(db)
+
+    return [
+        UnlinkedChildResponse(
+            id=u.id,
+            child_id=u.child_id,
+            unlinked_at=u.unlinked_at,
+            deletion_scheduled_at=u.deletion_scheduled_at,
+            days_until_deletion=u.days_until_deletion,
+            child_name=u.child.name if u.child else None,
+        )
+        for u in unlinked
+    ]
