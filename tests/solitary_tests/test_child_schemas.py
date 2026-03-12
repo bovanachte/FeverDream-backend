@@ -22,7 +22,7 @@ def test_child_create_happy_path_defaults_and_required_fields():
     assert child.name == "Alice"
     assert child.date_of_birth == date(2020, 1, 1)
     assert child.medical_history is None
-    # default: lege lijst
+
     assert child.parent_ids == []
 
 
@@ -44,9 +44,8 @@ def test_child_create_with_parent_ids():
 def test_child_create_rejects_missing_name():
     with pytest.raises(Exception):
         ChildCreate(
-            # name ontbreekt
             date_of_birth=date(2020, 1, 1),
-        )  # type: ignore[call-arg]
+        )
 
 
 @pytest.mark.solitary
@@ -68,7 +67,6 @@ def test_child_update_exclude_unset_behavior():
     update = ChildUpdate(
         name="NewName",
         medical_history="updated history",
-        # date_of_birth niet gezet
     )
 
     data = update.model_dump(exclude_unset=True)
@@ -90,7 +88,6 @@ def test_child_update_all_fields_none_are_included_when_set():
 
     data = update.model_dump(exclude_unset=True)
 
-    # Alle velden zijn expliciet gezet (naar None), dus blijven ze staan
     assert set(data.keys()) == {"name", "date_of_birth", "medical_history"}
     assert data["name"] is None
     assert data["date_of_birth"] is None
@@ -108,7 +105,7 @@ def test_child_link_request_happy_path():
 @pytest.mark.solitary
 def test_child_link_request_invalid_parent_id_type_raises():
     with pytest.raises(Exception):
-        ChildLinkRequest(code="CHILD-1-ALI", parent_id="not-int")  # type: ignore[arg-type]
+        ChildLinkRequest(code="CHILD-1-ALI", parent_id="not-int")
 
 
 @pytest.mark.solitary
@@ -120,7 +117,6 @@ def test_parent_summary_from_attributes_happy_path():
 
     parent_obj = FakeParent(id=1, name="Parent One")
 
-    # from_attributes=True laat ons een object met attributes valideren.[web:135][web:150]
     parent = ParentSummary.model_validate(parent_obj)
 
     assert parent.id == 1
@@ -178,7 +174,6 @@ def test_child_response_from_attributes_with_parents():
 @pytest.mark.solitary
 def test_child_response_from_attributes_missing_required_field_raises():
     class IncompleteChild:
-        # laat bewust 'code' weg
         def __init__(self, id: int, name: str, date_of_birth: date) -> None:
             self.id = id
             self.name = name
