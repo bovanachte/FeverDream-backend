@@ -95,7 +95,7 @@ def test_temperature_base_invalid_recorded_at_type_raises():
         TemperatureBase(
             child_id=1,
             value=37.0,
-            recorded_at=123,
+            recorded_at="not-a-datetime",  # niet parsebaar
         )
 
 
