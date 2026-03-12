@@ -14,14 +14,12 @@ class ParentSettings(Base):
         unique=True,
     )
 
-    # Profile preferences (moved from ParentProfile)
+    # Profile preferences
     preferred_language = Column(String, default="English")
     temperature_unit = Column(String, default="C")
 
-    # Notification settings (moved from ParentProfile)
-    summary_emails = Column(Boolean, default=True)
+    # Notification settings
     push_notifications = Column(Boolean, default=True)
-    email_notifications = Column(Boolean, default=True)
     quiet_hours = Column(String, default="22:00 - 07:00")
 
     # Alert thresholds (in Celsius)
@@ -36,13 +34,5 @@ class ParentSettings(Base):
 
     # Notification alert settings
     repeat_alerts = Column(String, default="Never")
-
-    # Data storage
-    data_storage = Column(String, default="1 week")
-    backup_to_cloud = Column(Boolean, default=True)
-
-    # AI and privacy
-    use_ai_detection = Column(Boolean, default=True)
-    use_data_anonymously = Column(Boolean, default=True)
 
     parent = relationship("ParentProfile", back_populates="settings")
