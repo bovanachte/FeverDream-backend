@@ -1,6 +1,6 @@
 from sqlalchemy import String, Boolean, Column, Integer, ForeignKey, Float
 from sqlalchemy.orm import relationship
-from app.db.base_class import Base
+from db.base_class import Base
 
 
 class ParentSettings(Base):

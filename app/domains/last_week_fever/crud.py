@@ -5,8 +5,8 @@ from typing import Optional
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.domains.last_week_fever.models import LastWeekFever
-from app.domains.last_week_fever.service import build_last_week_data
+from domains.last_week_fever.models import LastWeekFever
+from domains.last_week_fever.service import build_last_week_data
 
 
 async def get_last_week_fever(db: AsyncSession, child_id: int) -> Optional[LastWeekFever]:

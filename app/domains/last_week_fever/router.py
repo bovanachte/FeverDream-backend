@@ -1,12 +1,12 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.session import get_db
-from app.domains.last_week_fever.crud import (
+from db.session import get_db
+from domains.last_week_fever.crud import (
     get_last_week_fever,
     refresh_last_week_fever,
 )
-from app.domains.last_week_fever.schemas import LastWeekFeverResponse
+from domains.last_week_fever.schemas import LastWeekFeverResponse
 
 router = APIRouter(prefix="/last-week-fever", tags=["last-week-fever"])
 

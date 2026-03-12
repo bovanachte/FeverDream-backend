@@ -5,12 +5,12 @@ from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.triggers.cron import CronTrigger
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.session import get_engine, get_sessionmaker
-from app.domains.unlinked_children.crud import (
+from db.session import get_engine, get_sessionmaker
+from domains.unlinked_children.crud import (
     get_unlinked_children_ready_for_deletion,
     delete_unlinked_child,
 )
-from app.domains.parents.deletion_service import check_and_restore_unlinked_children
+from domains.parents.deletion_service import check_and_restore_unlinked_children
 
 logger = logging.getLogger(__name__)
 

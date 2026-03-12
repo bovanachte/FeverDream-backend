@@ -3,9 +3,9 @@ from typing import List, Optional
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
-from .schemas import ChildCreate, ChildUpdate, ChildLinkRequest
-from .models import Child
-from app.domains.parents.models import ParentProfile
+from domains.children.schemas import ChildCreate, ChildUpdate, ChildLinkRequest
+from domains.children.models import Child
+from domains.parents.models import ParentProfile
 
 
 async def create_child_db(db: AsyncSession, child_in: ChildCreate) -> Child:

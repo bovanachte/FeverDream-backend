@@ -5,8 +5,8 @@ from sqlalchemy import select, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.domains.unlinked_children.model import UnlinkedChild
-from app.domains.children.models import Child
+from domains.unlinked_children.model import UnlinkedChild
+from domains.children.models import Child
 
 
 async def mark_child_as_unlinked(

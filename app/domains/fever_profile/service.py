@@ -7,9 +7,9 @@ from collections import defaultdict
 from sqlalchemy import select, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.domains.temperature.models import TemperatureReading
-from app.domains.events.models import Event
-from app.domains.fever_profile.models import FeverProfile
+from domains.temperature.models import TemperatureReading
+from domains.events.models import Event
+from domains.fever_profile.models import FeverProfile
 
 
 async def analyze_fever_profile(

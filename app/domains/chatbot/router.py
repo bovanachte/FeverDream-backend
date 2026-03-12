@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from typing import Optional
-from app.services.chatbot_client import ChatbotClient
+from services.chatbot_client import ChatbotClient
 
 router = APIRouter(prefix="/chatbot", tags=["chatbot"])
 client = ChatbotClient()

@@ -2,9 +2,9 @@ from typing import List
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.session import get_db
-from .schemas import EventCreate, EventResponse, EventUpdate
-from .crud import (
+from db.session import get_db
+from domains.events.schemas import EventCreate, EventResponse, EventUpdate
+from domains.events.crud import (
     create_event,
     get_event,
     get_events_for_child,

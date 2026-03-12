@@ -9,11 +9,11 @@ from apscheduler.triggers.cron import CronTrigger
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.session import get_engine, get_sessionmaker
-from app.domains.children.models import Child
-from app.domains.fever_profile.crud import update_fever_profile_analysis
-from app.domains.temperature.models import TemperatureReading
-from app.domains.last_week_fever.crud import refresh_last_week_fever
+from db.session import get_engine, get_sessionmaker
+from domains.children.models import Child
+from domains.fever_profile.crud import update_fever_profile_analysis
+from domains.temperature.models import TemperatureReading
+from domains.last_week_fever.crud import refresh_last_week_fever
 
 logger = logging.getLogger(__name__)
 

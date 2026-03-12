@@ -17,7 +17,7 @@ from app.core.config import settings
 from app.services.fever_profile_scheduler import start_scheduler, stop_scheduler
 from app.domains.last_week_fever.router import router as last_week_fever_router
 
-from app.domains.unlinked_children.scheduler import start_cleanup_scheduler as start_unlinked_cleanup_scheduler, stop_cleanup_scheduler as stop_unlinked_cleanup_scheduler
+from domains.unlinked_children.scheduler import start_cleanup_scheduler as start_unlinked_cleanup_scheduler, stop_cleanup_scheduler as stop_unlinked_cleanup_scheduler
 
 
 # Configure logging

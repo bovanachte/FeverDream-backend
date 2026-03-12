@@ -1,6 +1,6 @@
 from sqlalchemy import String, Boolean, Column, Integer
 from sqlalchemy.orm import relationship
-from app.db.base_class import Base
+from db.base_class import Base
 
 class ParentProfile(Base):
     __tablename__ = "parents_profiles"

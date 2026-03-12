@@ -2,8 +2,8 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.domains.parents.models import ParentProfile
-from app.domains.parents.schemas import ParentProfileCreate
+from domains.parents.models import ParentProfile
+from domains.parents.schemas import ParentProfileCreate
 
 async def create_parent_profile(
     db: AsyncSession,

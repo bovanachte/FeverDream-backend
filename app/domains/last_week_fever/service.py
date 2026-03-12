@@ -6,8 +6,8 @@ from typing import Dict
 from sqlalchemy import select, and_, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.domains.temperature.models import TemperatureReading
-from app.domains.events.models import Event
+from domains.temperature.models import TemperatureReading
+from domains.events.models import Event
 
 FEVER_THRESHOLD = 38.0
 

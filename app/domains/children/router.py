@@ -5,10 +5,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
-from app.db.session import get_db
-from .schemas import ChildCreate, ChildUpdate, ChildLinkRequest, ChildResponse
-from .models import Child
-from .crud import (
+from db.session import get_db
+from domains.children.schemas import ChildCreate, ChildUpdate, ChildLinkRequest, ChildResponse
+from domains.children.models import Child
+from domains.children.crud import (
     create_child_db,
     get_child_db,
     get_children_for_parent_db,

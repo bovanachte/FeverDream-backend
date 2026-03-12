@@ -9,10 +9,10 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.domains.temperature.models import TemperatureReading
-from app.domains.children.models import Child
-from app.domains.parents.models import ParentProfile
-from app.domains.parents.fcm_service import send_fcm_multicast
+from domains.temperature.models import TemperatureReading
+from domains.children.models import Child
+from domains.parents.models import ParentProfile
+from domains.parents.fcm_service import send_fcm_multicast
 from dataclasses import dataclass
 
 
