@@ -1,5 +1,3 @@
-# app/domains/children/router.py
-
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, status

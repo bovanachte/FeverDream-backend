@@ -1,5 +1,3 @@
-# app/domains/children/crud.py
-
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import List, Optional
 from sqlalchemy import select
@@ -17,7 +15,6 @@ async def create_child_db(db: AsyncSession, child_in: ChildCreate) -> Child:
         medical_history=child_in.medical_history,
     )
     db.add(db_child)
-    # Flush to get the auto-generated id
     await db.flush()
 
     # Generate code: CHILD-{id}-{first 3 letters of name in uppercase}
