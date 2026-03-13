@@ -2,8 +2,8 @@
 from typing import List, Optional
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
-from .models import Sensor
-from .schemas import SensorCreate, SensorUpdate
+from domains.sensors.models import Sensor
+from domains.sensors.schemas import SensorCreate, SensorUpdate
 
 
 async def create_sensor(db: AsyncSession, sensor_in: SensorCreate) -> Sensor:

@@ -1,8 +1,8 @@
 from typing import List, Optional
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, desc
-from .models import Event
-from .schemas import EventCreate, EventUpdate
+from domains.events.models import Event
+from domains.events.schemas import EventCreate, EventUpdate
 
 
 async def create_event(db: AsyncSession, event_in: EventCreate) -> Event:

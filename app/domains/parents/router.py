@@ -8,21 +8,21 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
-from app.db.session import get_db
-from app.domains.parents.schemas import (
+from db.session import get_db
+from domains.parents.schemas import (
     ParentProfileCreate,
     ParentProfileUpdate,
     ParentProfileResponse,
 )
-from app.domains.parents.crud import (
+from domains.parents.crud import (
     create_parent_profile,
     get_parent_profile_by_userid,
 )
-from app.domains.parents.models import ParentProfile
+from domains.parents.models import ParentProfile
 
-from app.domains.parents.deletion_service import delete_parent_and_handle_children
-from app.domains.unlinked_children.crud import get_all_unlinked_children
-from app.domains.unlinked_children.schemas import UnlinkedChildResponse
+from domains.parents.deletion_service import delete_parent_and_handle_children
+from domains.unlinked_children.crud import get_all_unlinked_children
+from domains.unlinked_children.schemas import UnlinkedChildResponse
 
 
 router = APIRouter(prefix="/parents", tags=["parents"])

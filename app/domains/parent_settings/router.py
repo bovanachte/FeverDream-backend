@@ -1,13 +1,13 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.session import get_db
-from app.domains.parents.crud import get_parent_profile_by_userid
-from app.domains.parent_settings.schemas import (
+from db.session import get_db
+from domains.parents.crud import get_parent_profile_by_userid
+from domains.parent_settings.schemas import (
     ParentSettingsResponse,
     ParentSettingsUpdate,
 )
-from app.domains.parent_settings.crud import (
+from domains.parent_settings.crud import (
     create_or_get_settings,
     update_settings,
 )

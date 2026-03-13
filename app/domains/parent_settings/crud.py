@@ -1,9 +1,9 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
-from app.domains.parent_settings.models import ParentSettings
-from app.domains.parent_settings.schemas import ParentSettingsUpdate
-from app.domains.parents.models import ParentProfile
+from domains.parent_settings.models import ParentSettings
+from domains.parent_settings.schemas import ParentSettingsUpdate
+from domains.parents.models import ParentProfile
 
 
 async def create_or_get_settings(

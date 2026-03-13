@@ -2,8 +2,8 @@ from fastapi import FastAPI
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker, AsyncEngine
 from sqlalchemy.orm import DeclarativeBase
 from contextlib import asynccontextmanager
-from app.core.config import settings
-from app.db.base_class import Base
+from core.config import settings
+from db.base_class import Base
 
 
 # Engine factory (geen global)

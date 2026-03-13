@@ -2,8 +2,8 @@ from typing import Optional
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
-from app.domains.fever_profile.models import FeverProfile
-from app.domains.fever_profile.service import analyze_fever_profile
+from domains.fever_profile.models import FeverProfile
+from domains.fever_profile.service import analyze_fever_profile
 
 
 async def get_or_create_fever_profile(

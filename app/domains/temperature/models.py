@@ -1,7 +1,7 @@
 # app/domains/temperature/models.py
 from sqlalchemy import Integer, Column, ForeignKey, DateTime, Float, String
 from sqlalchemy.orm import relationship
-from app.db.base_class import Base
+from db.base_class import Base
 
 
 class TemperatureReading(Base):

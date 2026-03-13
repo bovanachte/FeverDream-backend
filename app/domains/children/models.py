@@ -1,6 +1,6 @@
 from sqlalchemy import String, Integer, Date, Column, ForeignKey, Table
 from sqlalchemy.orm import relationship
-from app.db.base_class import Base
+from db.base_class import Base
 
 # Association table for many-to-many
 child_parent_association = Table(

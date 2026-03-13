@@ -1,17 +1,17 @@
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.session import get_db
-from app.domains.fever_profile.schemas import (
+from db.session import get_db
+from domains.fever_profile.schemas import (
     FeverProfileResponse,
     FeverProfileAnalysisRequest,
 )
-from app.domains.fever_profile.crud import (
+from domains.fever_profile.crud import (
     get_fever_profile,
     update_fever_profile_analysis,
     delete_fever_profile,
 )
-from app.services.fever_profile_scheduler import (
+from services.fever_profile_scheduler import (
     get_scheduler,
     switch_scheduler_mode,
     trigger_manual_analysis,

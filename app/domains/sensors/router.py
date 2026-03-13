@@ -3,9 +3,9 @@ from typing import List
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.session import get_db
-from .schemas import SensorCreate, SensorResponse, SensorUpdate
-from .crud import (
+from db.session import get_db
+from domains.sensors.schemas import SensorCreate, SensorResponse, SensorUpdate
+from domains.sensors.crud import (
     create_sensor,
     get_sensor,
     get_sensor_by_hardware_id,

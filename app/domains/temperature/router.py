@@ -4,9 +4,9 @@ from typing import List
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.session import get_db
-from .schemas import TemperatureCreate, TemperatureResponse
-from .crud import (
+from db.session import get_db
+from domains.temperature.schemas import TemperatureCreate, TemperatureResponse
+from domains.temperature.crud import (
     create_temperature_reading,
     get_readings_for_child,
     get_readings_for_child_range,

@@ -5,9 +5,9 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.domains.parents.models import ParentProfile
-from app.domains.children.models import Child
-from app.domains.unlinked_children.crud import (
+from domains.parents.models import ParentProfile
+from domains.children.models import Child
+from domains.unlinked_children.crud import (
     mark_child_as_unlinked,
     remove_unlinked_status,
 )

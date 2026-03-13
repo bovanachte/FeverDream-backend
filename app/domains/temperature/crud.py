@@ -3,8 +3,8 @@ from typing import List, Optional
 
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, desc
-from .models import TemperatureReading
-from .schemas import TemperatureCreate
+from domains.temperature.models import TemperatureReading
+from domains.temperature.schemas import TemperatureCreate
 from datetime import datetime, timedelta, timezone
 
 

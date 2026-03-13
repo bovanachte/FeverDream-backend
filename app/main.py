@@ -4,20 +4,20 @@ from fastapi import FastAPI
 from contextlib import asynccontextmanager
 from starlette.middleware.cors import CORSMiddleware
 
-from app.domains.parents.router import router as parents_router
-from app.domains.children.router import router as children_router
-from app.domains.events.router import router as events_router
-from app.domains.sensors.router import router as sensors_router
-from app.domains.temperature.router import router as temperature_router
-from app.domains.parent_settings.router import router as parent_settings_router
-from app.domains.chatbot.router import router as chatbot_router
-from app.domains.fever_profile.router import router as fever_profile_router
-from app.db.session import lifespan, get_db
-from app.core.config import settings
-from app.services.fever_profile_scheduler import start_scheduler, stop_scheduler
-from app.domains.last_week_fever.router import router as last_week_fever_router
+from domains.parents.router import router as parents_router
+from domains.children.router import router as children_router
+from domains.events.router import router as events_router
+from domains.sensors.router import router as sensors_router
+from domains.temperature.router import router as temperature_router
+from domains.parent_settings.router import router as parent_settings_router
+from domains.chatbot.router import router as chatbot_router
+from domains.fever_profile.router import router as fever_profile_router
+from db.session import lifespan, get_db
+from core.config import settings
+from services.fever_profile_scheduler import start_scheduler, stop_scheduler
+from domains.last_week_fever.router import router as last_week_fever_router
 
-from app.domains.unlinked_children.scheduler import start_cleanup_scheduler as start_unlinked_cleanup_scheduler, stop_cleanup_scheduler as stop_unlinked_cleanup_scheduler
+from domains.unlinked_children.scheduler import start_cleanup_scheduler as start_unlinked_cleanup_scheduler, stop_cleanup_scheduler as stop_unlinked_cleanup_scheduler
 
 
 # Configure logging
