@@ -1,5 +1,5 @@
 # app/domains/sensors/schemas.py
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 from datetime import datetime
 from typing import Optional
 
@@ -27,6 +27,11 @@ class SensorResponse(SensorBase):
     id: int
     date_created: datetime
     date_modified: datetime
+
+    @field_validator("is_active", mode="before")
+    @classmethod
+    def default_is_active(cls, v: object) -> bool:
+        return False if v is None else v
 
     class Config:
         from_attributes = True
