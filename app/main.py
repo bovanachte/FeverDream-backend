@@ -1,4 +1,3 @@
-# app/main.py
 import logging
 from contextlib import asynccontextmanager
 
@@ -35,10 +34,6 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 
-# ---------------------------------------------------------------------------
-# Lifespan: start / stop background schedulers
-# ---------------------------------------------------------------------------
-
 @asynccontextmanager
 async def app_lifespan(app: FastAPI):
     async with lifespan(app) as state:
@@ -70,10 +65,6 @@ async def app_lifespan(app: FastAPI):
 
 
 
-# ---------------------------------------------------------------------------
-# App
-# ---------------------------------------------------------------------------
-
 app = FastAPI(title=settings.PROJECT_NAME, lifespan=app_lifespan)
 
 app.add_middleware(
@@ -83,10 +74,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-# ---------------------------------------------------------------------------
-# Public routes — no auth required
-# ---------------------------------------------------------------------------
 
 @app.get("/")
 async def root():
