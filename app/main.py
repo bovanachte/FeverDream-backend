@@ -32,7 +32,7 @@ logger = logging.getLogger(__name__)
 async def app_lifespan(app: FastAPI):
     async with lifespan(app) as state:
         try:
-            start_unlinked_cleanup_scheduler()
+            start_scheduler()
             logger.info("Fever profile scheduler started")
         except Exception as e:
             logger.error(f"Failed to start fever profile scheduler: {e}")
@@ -46,7 +46,7 @@ async def app_lifespan(app: FastAPI):
         yield state
 
         try:
-            stop_unlinked_cleanup_scheduler()
+            stop_scheduler()
             logger.info("Fever profile scheduler stopped")
         except Exception as e:
             logger.error(f"Error stopping fever profile scheduler: {e}")
