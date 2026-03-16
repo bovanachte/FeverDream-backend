@@ -1,8 +1,12 @@
-# app/main.py
 import logging
-from fastapi import FastAPI
 from contextlib import asynccontextmanager
-from starlette.middleware.cors import CORSMiddleware
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from core.config import settings
+from core.dependencies import verify_firebase_token
+from db.session import lifespan
 
 from domains.parents.router import router as parents_router
 from domains.children.router import router as children_router
@@ -17,22 +21,22 @@ from core.config import settings
 from services.fever_profile_scheduler import start_scheduler, stop_scheduler
 from domains.last_week_fever.router import router as last_week_fever_router
 
-from domains.unlinked_children.scheduler import start_cleanup_scheduler as start_unlinked_cleanup_scheduler, stop_cleanup_scheduler as stop_unlinked_cleanup_scheduler
+from domains.unlinked_children.scheduler import (
+    start_cleanup_scheduler as start_unlinked_cleanup_scheduler,
+    stop_cleanup_scheduler as stop_unlinked_cleanup_scheduler,
+)
 
-
-# Configure logging
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
 )
 logger = logging.getLogger(__name__)
-
 
 @asynccontextmanager
 async def app_lifespan(app: FastAPI):
     async with lifespan(app) as state:
         try:
-            start_unlinked_cleanup_scheduler()
+            start_scheduler()
             logger.info("Fever profile scheduler started")
         except Exception as e:
             logger.error(f"Failed to start fever profile scheduler: {e}")
@@ -45,8 +49,10 @@ async def app_lifespan(app: FastAPI):
 
         yield state
 
+
+
         try:
-            stop_unlinked_cleanup_scheduler()
+            stop_scheduler()
             logger.info("Fever profile scheduler stopped")
         except Exception as e:
             logger.error(f"Error stopping fever profile scheduler: {e}")
@@ -58,10 +64,7 @@ async def app_lifespan(app: FastAPI):
             logger.error(f"Error stopping unlinked children cleanup scheduler: {e}")
 
 
-app = FastAPI(
-    title=settings.PROJECT_NAME,
-    lifespan=app_lifespan
-)
+app = FastAPI(title=settings.PROJECT_NAME, lifespan=app_lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -71,15 +74,17 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.include_router(parents_router, prefix="/api/v1")
-app.include_router(children_router, prefix="/api/v1")
-app.include_router(events_router, prefix="/api/v1")
-app.include_router(sensors_router, prefix="/api/v1")
-app.include_router(temperature_router, prefix="/api/v1")
-app.include_router(parent_settings_router, prefix="/api/v1")
-app.include_router(chatbot_router, prefix="/api/v1")
-app.include_router(fever_profile_router, prefix="/api/v1")
-app.include_router(last_week_fever_router, prefix="/api/v1")
+_auth = {"dependencies": [__import__("fastapi", fromlist=["Depends"]).Depends(verify_firebase_token)]}
+
+app.include_router(parents_router,         prefix="/api/v1", **_auth)
+app.include_router(children_router,        prefix="/api/v1", **_auth)
+app.include_router(events_router,          prefix="/api/v1", **_auth)
+app.include_router(sensors_router,         prefix="/api/v1", **_auth)
+app.include_router(temperature_router,     prefix="/api/v1", **_auth)
+app.include_router(parent_settings_router, prefix="/api/v1", **_auth)
+app.include_router(chatbot_router,         prefix="/api/v1", **_auth)
+app.include_router(fever_profile_router,   prefix="/api/v1", **_auth)
+app.include_router(last_week_fever_router, prefix="/api/v1", **_auth)
 
 
 @app.get("/")
@@ -87,19 +92,10 @@ async def root():
     return {
         "message": "Fever Monitor API",
         "version": "1.0.0",
-        "schedulers": {
-            "fever_profile_analysis": "active",
-            "unlinked_children_cleanup": "active"
-        }
+        "auth": "Firebase ID token required on all /api/v1 routes",
     }
 
 
 if __name__ == "__main__":
     import uvicorn
-
-    uvicorn.run(
-        "app.main:app",
-        host="0.0.0.0",
-        port=settings.PORT,
-        reload=True
-    )
+    uvicorn.run("app.main:app", host="0.0.0.0", port=settings.PORT, reload=True)
