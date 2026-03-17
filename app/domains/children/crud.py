@@ -85,8 +85,8 @@ async def get_child_by_code_db(db: AsyncSession, code: str) -> Optional[Child]:
 
 
 async def link_child_to_parent_db(
-    db: AsyncSession,
-    link_in: ChildLinkRequest,
+        db: AsyncSession,
+        link_in: ChildLinkRequest,
 ) -> Optional[Child]:
     # Find child by code with parents eagerly loaded
     result = await db.execute(
@@ -109,6 +109,61 @@ async def link_child_to_parent_db(
     if parent not in child.parents:
         child.parents.append(parent)
 
+    from domains.unlinked_children.crud import remove_unlinked_status
+    await remove_unlinked_status(db, child.id)
+
     await db.commit()
     await db.refresh(child)
     return child
+
+async def unlink_child_from_parent_db(
+        db: AsyncSession,
+        child_id: int,
+        parent_id: int,
+        grace_period_days: int = 14,
+) -> Optional[dict]:
+    result = await db.execute(
+        select(Child)
+        .options(selectinload(Child.parents))
+        .where(Child.id == child_id)
+    )
+    child = result.scalar_one_or_none()
+    if not child:
+        return None
+
+    res = await db.execute(
+        select(ParentProfile).where(ParentProfile.id == parent_id)
+    )
+    parent = res.scalar_one_or_none()
+    if not parent:
+        return None
+
+    if parent not in child.parents:
+        return None
+
+    child.parents.remove(parent)
+    await db.commit()
+    await db.refresh(child)
+
+    if not child.parents:
+        from domains.unlinked_children.crud import mark_child_as_unlinked
+        await mark_child_as_unlinked(db, child_id, grace_period_days)
+
+        return {
+            "child_id": child_id,
+            "parent_id": parent_id,
+            "status": "unlinked",
+            "message": f"Child {child.name} has been unlinked and will be deleted in {grace_period_days} days if not re-linked",
+            "grace_period_days": grace_period_days,
+        }
+    else:
+        from domains.unlinked_children.crud import remove_unlinked_status
+        await remove_unlinked_status(db, child_id)
+
+        return {
+            "child_id": child_id,
+            "parent_id": parent_id,
+            "status": "still_linked",
+            "message": f"Child {child.name} has been unlinked from this parent but remains linked to {len(child.parents)} other parent(s)",
+            "remaining_parents": len(child.parents),
+        }

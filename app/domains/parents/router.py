@@ -26,7 +26,6 @@ router = APIRouter(prefix="/parents", tags=["parents"])
 class FcmTokenBody(BaseModel):
     fcm_token: str
 
-
 @router.get("/profile/{user_id}", response_model=ParentProfileResponse)
 async def read_profile(
         user_id: str,
@@ -130,3 +129,28 @@ async def list_unlinked_children_endpoint(
         )
         for u in unlinked
     ]
+
+
+@router.delete("/{parent_id}/children/{child_id}", status_code=status.HTTP_200_OK)
+async def unlink_child_from_parent_endpoint(
+        parent_id: int,
+        child_id: int,
+        grace_period_days: int = 14,
+        db: AsyncSession = Depends(get_db),
+):
+    from domains.children.crud import unlink_child_from_parent_db
+
+    result = await unlink_child_from_parent_db(
+        db,
+        child_id=child_id,
+        parent_id=parent_id,
+        grace_period_days=grace_period_days
+    )
+
+    if not result:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Child or parent not found, or they are not linked"
+        )
+
+    return result
