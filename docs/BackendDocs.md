@@ -5,6 +5,16 @@ This is a FastAPI-based Fever Monitoring Backend designed to track pediatric fev
 
 ---
 
+## Run with:
+```bash 
+# go to project root and run:
+uvicorn app.main:app --reload
+# if the above fails (module not found or similar) try:
+$env:PYTHONPATH="./app"; uvicorn app.main:app --reload
+
+```
+
+
 ## Root Level Files
 
 ### `main.py`
